@@ -1,0 +1,1438 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+  <title>Tanguy Azéma — Applied Mathematics · Neural Operators · World Models</title>
+  <meta name="description" content="Tanguy Azéma — École Polytechnique engineer (X2022) and M2 IASD student (PSL) working on neural operators for PDEs, scientific machine learning and world models." />
+  <meta name="author" content="Tanguy Azéma" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Tanguy Azéma — Applied Mathematics &amp; AI" />
+  <meta property="og:description" content="Neural operators for PDEs, scientific machine learning and world models." />
+  <meta property="og:image" content="docs/assets/prof_pic.jpg" />
+
+  <link rel="icon" type="image/jpeg" href="docs/assets/prof_pic.jpg" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      /* Solarized-Light inspired palette */
+      --bg: #fdf6e3;             /* base3  — paper */
+      --bg-2: #f7efd6;            /* a touch deeper */
+      --surface: #faf2d8;          /* card */
+      --surface-2: #eee8d5;        /* base2 — hovered card */
+      --border: rgba(88, 110, 117, 0.12);
+      --border-strong: rgba(88, 110, 117, 0.26);
+      --text: #073642;             /* base02 — body */
+      --text-dim: #586e75;         /* base01 */
+      --text-faint: #93a1a1;       /* base1 */
+      --accent: #268bd2;           /* solarized blue */
+      --accent-2: #2aa198;         /* solarized cyan */
+      --accent-3: #6c71c4;         /* solarized violet */
+      --warm: #cb4b16;             /* solarized orange — for sparing use */
+      --grad: linear-gradient(135deg, #268bd2 0%, #6c71c4 50%, #2aa198 100%);
+      --grad-soft: linear-gradient(135deg, rgba(38, 139, 210, 0.14) 0%, rgba(108, 113, 196, 0.14) 50%, rgba(42, 161, 152, 0.14) 100%);
+      --shadow-card: 0 4px 16px rgba(7, 54, 66, 0.06);
+      --shadow-card-strong: 0 12px 32px rgba(7, 54, 66, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Subtle paper-tinted mesh background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 0%, rgba(38, 139, 210, 0.10), transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 20%, rgba(42, 161, 152, 0.09), transparent 60%),
+        radial-gradient(ellipse 70% 50% at 50% 100%, rgba(181, 137, 0, 0.07), transparent 60%);
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    /* Faint grid overlay (ink on paper) */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(88, 110, 117, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(88, 110, 117, 0.05) 1px, transparent 1px);
+      background-size: 48px 48px;
+      z-index: -1;
+      pointer-events: none;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black 30%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black 30%, transparent 80%);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      transition: color 0.2s ease, opacity 0.2s ease;
+    }
+    a:hover { color: var(--accent-3); }
+
+    h1, h2, h3, h4 {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin: 0 0 0.5em;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .gradient-text {
+      background: var(--grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* ============ NAV ============ */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 1.1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      background: rgba(253, 246, 227, 0.78);
+      border-bottom: 1px solid var(--border);
+      transition: padding 0.25s ease;
+    }
+    .nav.scrolled { padding: 0.7rem 2rem; }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 1.05rem;
+    }
+    .nav-brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--border-strong);
+    }
+    .nav-brand .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #859900;
+      box-shadow: 0 0 10px rgba(133, 153, 0, 0.7);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+    .nav-links a {
+      color: var(--text-dim);
+      font-size: 0.92rem;
+      font-weight: 500;
+      position: relative;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      height: 1px;
+      background: var(--grad);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+    .nav-links a:hover::after { transform: scaleX(1); }
+    .nav-links a.active { color: var(--text); }
+    .nav-links a.active::after { transform: scaleX(1); }
+    .nav-cta {
+      padding: 0.55rem 1.1rem;
+      border-radius: 999px;
+      background: var(--grad);
+      color: #fdf6e3 !important;
+      font-weight: 600;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 14px rgba(38, 139, 210, 0.25);
+    }
+    .nav-cta:hover { transform: translateY(-1px); }
+    .mobile-toggle { display: none; }
+    @media (max-width: 800px) {
+      .nav { padding: 0.9rem 1.2rem; }
+      .nav-links { display: none; }
+      .mobile-toggle {
+        display: inline-flex;
+        background: transparent;
+        border: 1px solid var(--border-strong);
+        color: var(--text);
+        padding: 0.45rem 0.6rem;
+        border-radius: 8px;
+      }
+    }
+
+    /* ============ HERO ============ */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 7rem 2rem 4rem;
+      overflow: hidden;
+    }
+    .hero-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+    .hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      position: relative;
+      z-index: 2;
+      max-width: 900px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      backdrop-filter: blur(10px);
+      margin-bottom: 1.5rem;
+    }
+    .badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(38, 139, 210, 0.5);
+    }
+    h1.hero-title {
+      font-size: clamp(2.6rem, 6vw, 4.8rem);
+      margin-bottom: 1rem;
+      font-weight: 700;
+    }
+    .hero-sub {
+      font-size: clamp(1.1rem, 1.6vw, 1.35rem);
+      color: var(--text-dim);
+      max-width: 620px;
+      margin-bottom: 2rem;
+    }
+    .hero-sub strong { color: var(--text); font-weight: 500; }
+    .hero-cta {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.85rem 1.5rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.3s ease, background 0.2s ease;
+    }
+    .btn-primary {
+      background: var(--grad);
+      color: #fdf6e3 !important;
+      box-shadow: 0 6px 22px rgba(38, 139, 210, 0.28);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(38, 139, 210, 0.40);
+    }
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text) !important;
+      border: 1px solid var(--border-strong);
+    }
+    .btn-ghost:hover { background: var(--surface-2); border-color: var(--accent); }
+
+    .hero-stats {
+      margin-top: 2.5rem;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      max-width: 560px;
+    }
+    @media (max-width: 540px) { .hero-stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat {
+      padding: 0.9rem 1rem;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .stat-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+    .stat-lbl {
+      font-size: 0.74rem;
+      color: var(--text-faint);
+      margin-top: 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* ============ SECTIONS ============ */
+    section {
+      position: relative;
+      padding: 7rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    @media (max-width: 700px) { section { padding: 5rem 1.2rem; } }
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.85rem;
+    }
+    .section-tag::before {
+      content: '';
+      width: 18px;
+      height: 1px;
+      background: var(--accent);
+    }
+    h2.section-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      margin-bottom: 1rem;
+      max-width: 800px;
+    }
+    .section-lead {
+      font-size: 1.1rem;
+      color: var(--text-dim);
+      max-width: 760px;
+      margin-bottom: 3rem;
+    }
+
+    /* ============ RESEARCH PILLARS ============ */
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+    .pillar {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.75rem;
+      transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+      overflow: hidden;
+    }
+    .pillar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(38, 139, 210, 0.14), transparent 40%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .pillar:hover { transform: translateY(-4px); border-color: var(--border-strong); background: var(--surface-2); }
+    .pillar:hover::after { opacity: 1; }
+    .pillar-featured {
+      grid-column: span 2;
+      background: linear-gradient(135deg, rgba(38, 139, 210, 0.08), rgba(42, 161, 152, 0.08));
+      border-color: var(--border-strong);
+    }
+    @media (max-width: 760px) {
+      .pillar-featured { grid-column: span 1; }
+    }
+    .pillar-featured::before {
+      content: 'Current focus';
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(38, 139, 210, 0.12);
+      border: 1px solid rgba(38, 139, 210, 0.35);
+      color: var(--accent);
+    }
+    .pillar-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--grad-soft);
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+    }
+    .pillar h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.5rem;
+    }
+    .pillar p {
+      color: var(--text-dim);
+      font-size: 0.93rem;
+      margin: 0;
+    }
+    .pillar .tags {
+      margin-top: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .pillar .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      color: var(--text-faint);
+    }
+
+    /* ============ TIMELINE ============ */
+    .timeline {
+      position: relative;
+      padding-left: 2rem;
+      border-left: 1px solid var(--border-strong);
+    }
+    .timeline-item {
+      position: relative;
+      padding-bottom: 2.5rem;
+    }
+    .timeline-item:last-child { padding-bottom: 0; }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -2.4rem;
+      top: 0.3rem;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 10px rgba(38, 139, 210, 0.35);
+    }
+    .timeline-item .when {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      margin-bottom: 0.2rem;
+    }
+    .timeline-item .where {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+    .timeline-item .desc {
+      color: var(--text-dim);
+      font-size: 0.95rem;
+      margin: 0;
+      max-width: 720px;
+    }
+    .timeline-item .desc a { font-weight: 500; }
+
+    /* ============ PUBLICATIONS ============ */
+    .pubs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.5rem;
+    }
+    .pub {
+      position: relative;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .pub:hover { transform: translateY(-5px); border-color: var(--border-strong); }
+    .pub-image {
+      aspect-ratio: 16 / 9;
+      background: #fdf6e3;
+      overflow: hidden;
+      position: relative;
+    }
+    .pub-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+    .pub:hover .pub-image img { transform: scale(1.05); }
+    .pub-image::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 70%, rgba(7, 54, 66, 0.15));
+    }
+    .pub-citations {
+      position: absolute;
+      bottom: 0.85rem;
+      right: 0.85rem;
+      z-index: 2;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 0.28rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(253, 246, 227, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong);
+      color: var(--text-dim);
+      letter-spacing: 0.04em;
+    }
+    .pub-citations i { color: var(--warm); margin-right: 0.25rem; }
+    .pub-venue {
+      position: absolute;
+      top: 0.85rem;
+      left: 0.85rem;
+      z-index: 2;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(253, 246, 227, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .pub-body {
+      padding: 1.25rem 1.4rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      flex: 1;
+    }
+    .pub-body h3 {
+      font-size: 1.02rem;
+      line-height: 1.35;
+      margin: 0;
+    }
+    .pub-body p {
+      color: var(--text-dim);
+      font-size: 0.88rem;
+      margin: 0;
+      flex: 1;
+    }
+    .pub-links {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .pub-links a {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      padding: 0.32rem 0.65rem;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+    .pub-links a:hover { color: var(--accent); border-color: var(--accent); }
+
+    /* ============ TALK CARDS ============ */
+    .talks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .talk-card {
+      position: relative;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+      color: var(--text);
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .talk-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--border-strong);
+      color: var(--text);
+      box-shadow: var(--shadow-card-strong);
+    }
+    .talk-thumb {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(135deg, rgba(38, 139, 210, 0.12), rgba(42, 161, 152, 0.10));
+      overflow: hidden;
+    }
+    .talk-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .talk-card:hover .talk-thumb img { transform: scale(1.05); }
+    .talk-thumb::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 55%, rgba(7, 54, 66, 0.35));
+    }
+    .talk-thumb-fallback {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(38, 139, 210, 0.20), rgba(42, 161, 152, 0.18));
+    }
+    .thumb-fallback-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text);
+    }
+    .thumb-fallback-content i { font-size: 2.5rem; color: var(--accent); }
+    .thumb-fallback-content span { font-family: 'JetBrains Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.85rem; }
+    .play-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: rgba(7, 54, 66, 0.78);
+      border: 1.5px solid rgba(253, 246, 227, 0.7);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fdf6e3;
+      font-size: 1.05rem;
+      z-index: 2;
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+    .talk-card:hover .play-btn {
+      transform: translate(-50%, -50%) scale(1);
+      background: var(--accent);
+      color: #fdf6e3;
+      border-color: var(--accent);
+    }
+    .talk-venue {
+      position: absolute;
+      top: 0.9rem;
+      left: 0.9rem;
+      z-index: 2;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      padding: 0.32rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(253, 246, 227, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .talk-body {
+      padding: 1.1rem 1.3rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex: 1;
+    }
+    .talk-source {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--text-faint);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .talk-source i { color: #ff0033; margin-right: 0.2rem; }
+    .talk-body h3 { font-size: 1rem; line-height: 1.35; margin: 0; }
+    .talk-body p { color: var(--text-dim); font-size: 0.88rem; margin: 0; }
+
+    /* ============ MEDIA LIST ============ */
+    .media-list {
+      display: grid;
+      gap: 0.8rem;
+    }
+    .media-row {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      padding: 1rem 1.2rem;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+      color: var(--text);
+    }
+    .media-row:hover {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      transform: translateX(4px);
+      color: var(--text);
+    }
+    .media-logo {
+      width: 64px;
+      height: 44px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 8px;
+      padding: 4px;
+    }
+    .media-logo img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .media-row .label {
+      flex: 1;
+      font-size: 0.97rem;
+      font-weight: 500;
+    }
+    .media-row .source {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text-faint);
+    }
+    .media-row .arrow {
+      color: var(--text-faint);
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+    .media-row:hover .arrow { color: var(--accent); transform: translateX(2px); }
+
+    /* ============ VENUES STRIP ============ */
+    .venues {
+      margin: 2rem 0 3rem;
+      padding: 1.5rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      align-items: center;
+      justify-content: center;
+    }
+    .venues img {
+      height: 38px;
+      max-width: 130px;
+      object-fit: contain;
+      opacity: 0.85;
+      filter: saturate(0.6) contrast(0.95);
+      transition: opacity 0.2s ease, filter 0.2s ease;
+    }
+    .venues img:hover { opacity: 1; filter: saturate(1) contrast(1); }
+
+    /* ============ BIB IFRAME ============ */
+    .bib-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+    }
+    .bib-wrap iframe {
+      width: 100%;
+      height: 6000px;
+      border: none;
+      background: #fdf6e3;
+      display: block;
+    }
+
+    /* ============ FOOTER / CONTACT ============ */
+    .contact {
+      margin-top: 4rem;
+      padding: 3rem 2rem;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .socials {
+      display: flex;
+      gap: 0.8rem;
+      justify-content: center;
+      margin: 1.5rem 0 2rem;
+      flex-wrap: wrap;
+    }
+    .social {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      color: var(--text);
+      transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+    .social:hover {
+      transform: translateY(-3px);
+      background: var(--surface-2);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .social-arxiv svg {
+      width: 30px;
+      height: auto;
+      display: block;
+    }
+    .footer-tag {
+      color: var(--text-faint);
+      font-size: 0.85rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ============ REVEAL ============ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .reveal.in { opacity: 1; transform: none; }
+    .reveal-d1 { transition-delay: 0.08s; }
+    .reveal-d2 { transition-delay: 0.16s; }
+    .reveal-d3 { transition-delay: 0.24s; }
+    .reveal-d4 { transition-delay: 0.32s; }
+
+    /* ============ Selection ============ */
+    ::selection { background: rgba(38, 139, 210, 0.28); color: #073642; }
+
+    /* ============ Scroll progress ============ */
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0%;
+      background: var(--grad);
+      z-index: 200;
+      transition: width 0.08s linear;
+    }
+
+    /* ============ Project cards without a figure ============ */
+    .pub-image.pub-fallback {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(38, 139, 210, 0.16), rgba(42, 161, 152, 0.14));
+    }
+    .pub-image.pub-fallback .thumb-fallback-content { position: relative; z-index: 1; }
+    .pubs.pubs-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 760px) { .pubs.pubs-2 { grid-template-columns: 1fr; } }
+    .pub-image.pub-fallback { aspect-ratio: 21 / 9; }
+    .footer-tag a { color: var(--text-dim); text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+</head>
+
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- NAV -->
+  <nav class="nav" id="nav">
+    <a href="#top" class="nav-brand">
+      <img src="docs/assets/prof_pic.jpg" alt="" />
+      <span class="dot"></span>
+      <span>Tanguy Azéma</span>
+    </a>
+    <div class="nav-links">
+      <a href="#research">Research</a>
+      <a href="#experience">Experience</a>
+      <a href="#projects">Projects</a>
+      <a href="#education">Education</a>
+      <a href="#contact">Contact</a>
+      <a class="nav-cta" href="docs/assets/resume.pdf" target="_blank">
+        <i class="fa-solid fa-file-arrow-down"></i> Download CV
+      </a>
+    </div>
+    <button class="mobile-toggle" aria-label="Menu" onclick="document.querySelector('.nav-links').style.display = document.querySelector('.nav-links').style.display === 'flex' ? 'none' : 'flex'">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero" id="top">
+    <canvas class="hero-canvas" id="heroCanvas"></canvas>
+    <div class="hero-inner">
+      <div class="badge reveal">
+        <span class="dot"></span>
+        <span>Applied Mathematics · Neural Operators · World Models</span>
+      </div>
+      <h1 class="hero-title reveal reveal-d1">
+        Machine learning for <span class="gradient-text">physical systems</span>, grounded in applied mathematics.
+      </h1>
+      <p class="hero-sub reveal reveal-d2">
+        I'm <strong>Tanguy Azéma</strong>, an engineer from <strong>École Polytechnique</strong> (X2022)
+        and a Master's student in AI at <strong>PSL University</strong> (IASD).
+        I currently work on <strong>neural operators</strong> for solving partial differential equations
+        at the CEREA lab (École des Ponts), and previously designed a predictive goal-threat metric
+        for football at <strong>Waseda University</strong> in Tokyo.
+      </p>
+      <div class="hero-cta reveal reveal-d3">
+        <a class="btn btn-primary" href="#research">
+          <i class="fa-solid fa-flask"></i> Explore Research
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/Tanguy10" target="_blank">
+          <i class="fa-brands fa-github"></i> GitHub
+        </a>
+      </div>
+      <div class="hero-stats reveal reveal-d4">
+        <div class="stat"><div class="stat-num gradient-text">X2022</div><div class="stat-lbl">École Polytechnique</div></div>
+        <div class="stat"><div class="stat-num gradient-text">IASD</div><div class="stat-lbl">M2 · PSL</div></div>
+        <div class="stat"><div class="stat-num gradient-text">CEREA</div><div class="stat-lbl">Neural operators</div></div>
+        <div class="stat"><div class="stat-num gradient-text">Waseda</div><div class="stat-lbl">Tokyo · 2025</div></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- RESEARCH -->
+  <section id="research">
+    <div class="section-tag reveal">Research</div>
+    <h2 class="section-title reveal reveal-d1">
+      From <span class="gradient-text">PDE surrogates</span> to world models.
+    </h2>
+    <p class="section-lead reveal reveal-d2">
+      My work sits where numerical analysis meets deep learning: learning operators that map physical
+      inputs to whole solution fields, understanding what limits a model family, and building predictive
+      representations of dynamics.
+    </p>
+
+    <div class="pillars">
+      <div class="pillar pillar-featured reveal reveal-d1">
+        <div class="pillar-icon"><i class="fa-solid fa-wave-square"></i></div>
+        <h3>Neural Operators for PDEs</h3>
+        <p>Learning solution operators of partial differential equations: DeepONet variants, attention-based
+        architectures, dimension reduction, and error bounds that show when a model family is fundamentally
+        limited. Current application: radiative transfer in fire simulations.</p>
+        <div class="tags"><span class="tag">DeepONet</span><span class="tag">operator learning</span><span class="tag">PDE surrogates</span><span class="tag">dimension reduction</span></div>
+      </div>
+
+      <div class="pillar reveal reveal-d2">
+        <div class="pillar-icon"><i class="fa-solid fa-globe"></i></div>
+        <h3>World Models</h3>
+        <p>Predictive latent representations of dynamics. Co-designed the subject of the first French
+        world-models hackathon, built around the EB-JEPA framework.</p>
+        <div class="tags"><span class="tag">JEPA</span><span class="tag">latent dynamics</span><span class="tag">RL</span></div>
+      </div>
+
+      <div class="pillar reveal reveal-d3">
+        <div class="pillar-icon"><i class="fa-solid fa-futbol"></i></div>
+        <h3>Sports Analytics</h3>
+        <p>Quantifying how dangerous a tactical situation is: mapping a full configuration of players and ball
+        to a probability of scoring, through a learned pass-success model and a Bellman-type recursion.</p>
+        <div class="tags"><span class="tag">dynamic programming</span><span class="tag">XGBoost</span><span class="tag">football</span></div>
+      </div>
+
+      <div class="pillar reveal reveal-d4">
+        <div class="pillar-icon"><i class="fa-solid fa-diagram-project"></i></div>
+        <h3>Optimization &amp; Operations Research</h3>
+        <p>The mathematical toolbox behind the rest: optimization, operations research, optimal transport,
+        and high-dimensional statistics.</p>
+        <div class="tags"><span class="tag">optimization</span><span class="tag">optimal transport</span><span class="tag">statistics</span></div>
+      </div>
+
+      <div class="pillar reveal reveal-d1">
+        <div class="pillar-icon"><i class="fa-solid fa-people-group"></i></div>
+        <h3>Crowd Modelling &amp; Simulation</h3>
+        <p>Mathematical modelling of crowd movements in sports arenas, and a 3D crowd simulation software
+        built in industry.</p>
+        <div class="tags"><span class="tag">crowd dynamics</span><span class="tag">3D simulation</span><span class="tag">C#</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience">
+    <div class="section-tag reveal">Experience</div>
+    <h2 class="section-title reveal reveal-d1">Research across <span class="gradient-text">Paris and Tokyo</span>.</h2>
+    <p class="section-lead reveal reveal-d2">
+      Research internships in scientific machine learning and sports analytics, plus engineering work on simulation.
+    </p>
+
+    <div class="timeline">
+      <div class="timeline-item reveal reveal-d1">
+        <div class="when">June 2026</div>
+        <div class="where">Scientific Co-designer · PRAIRIE Institute, "Hack the Worlds"</div>
+        <p class="desc">
+          Co-designed the subject of the first French world-models hackathon (sponsored by Yann LeCun).
+          Formulated the core RL problem around the EB-JEPA framework, to model latent dynamics and
+          predictive representations.
+        </p>
+      </div>
+
+      <div class="timeline-item reveal reveal-d1">
+        <div class="when">April 2026 — present</div>
+        <div class="where">Research Intern · CEREA, École des Ponts (ENPC)</div>
+        <p class="desc">
+          Research on neural operators for solving partial differential equations, supervised by Sibo Cheng.
+        </p>
+      </div>
+
+      <div class="timeline-item reveal reveal-d1">
+        <div class="when">April — July 2025</div>
+        <div class="where">Research Intern · Waseda University, Tokyo (Prof. Toyoizumi)</div>
+        <p class="desc">
+          Designed a predictive metric quantifying the risk of conceding or scoring a goal in football —
+          see <a href="https://github.com/Tanguy10/Goal-Threat" target="_blank">Goal Threat</a>.
+        </p>
+      </div>
+
+      <div class="timeline-item reveal reveal-d1">
+        <div class="when">June — August 2024</div>
+        <div class="where">Software Engineering Intern · Interactive4D, Paris</div>
+        <p class="desc">Developed a 3D crowd simulation software.</p>
+      </div>
+
+      <div class="timeline-item reveal reveal-d1">
+        <div class="when">Sept. 2023 — April 2024</div>
+        <div class="where">Collective Scientific Project · École Polytechnique</div>
+        <p class="desc">Applied research on the mathematical modelling of crowd movements in sports arenas.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="section-tag reveal">Selected work</div>
+    <h2 class="section-title reveal reveal-d1">Projects.</h2>
+    <p class="section-lead reveal reveal-d2">
+      A few highlights. Papers and preprints will be listed here as they come out.
+    </p>
+
+    <div class="pubs pubs-2">
+      <!-- To use a figure instead of the icon: replace the whole .pub-image div content with
+           <span class="pub-venue">…</span><img src="docs/assets/your_figure.png" alt="…" />
+           and remove the "pub-fallback" class. -->
+      <article class="pub reveal reveal-d1">
+        <div class="pub-image pub-fallback">
+          <span class="pub-venue">CEREA · 2026</span>
+          <div class="thumb-fallback-content"><i class="fa-solid fa-fire"></i><span>Neural operators</span></div>
+        </div>
+        <div class="pub-body">
+          <h3>Neural Operators for the Radiative Transfer Equation</h3>
+          <p>Comparing DeepONets with affine reconstruction against a transformer-based DeepONet on a fire
+          radiative-transfer dataset, with a dataset-level lower bound on the error of affine reconstruction.</p>
+          <div class="pub-links">
+            <!-- <a href="https://arxiv.org/abs/XXXX.XXXXX" target="_blank"><i class="fa-solid fa-file-lines"></i> arXiv</a> -->
+          </div>
+        </div>
+      </article>
+
+      <article class="pub reveal reveal-d2">
+        <div class="pub-image pub-fallback">
+          <span class="pub-venue">Waseda · 2025</span>
+          <div class="thumb-fallback-content"><i class="fa-solid fa-futbol"></i><span>Goal Threat</span></div>
+        </div>
+        <div class="pub-body">
+          <h3>Goal Threat: How Dangerous Is a Tactical Situation?</h3>
+          <p>Maps every configuration of the 22 players and the ball to a continuous probability of scoring,
+          in the spirit of chess engines: a pass-success model learned on event data, then a Bellman-type
+          recursion solved by dynamic programming.</p>
+          <div class="pub-links">
+            <a href="https://github.com/Tanguy10/Goal-Threat" target="_blank"><i class="fa-brands fa-github"></i> Code</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="pub reveal reveal-d3">
+        <div class="pub-image pub-fallback">
+          <span class="pub-venue">PRAIRIE · 2026</span>
+          <div class="thumb-fallback-content"><i class="fa-solid fa-globe"></i><span>Hack the Worlds</span></div>
+        </div>
+        <div class="pub-body">
+          <h3>Hack the Worlds — First French World-Models Hackathon</h3>
+          <p>Co-designed the hackathon subject: a reinforcement-learning problem built on the EB-JEPA framework,
+          asking participants to model latent dynamics and plan in representation space.</p>
+          <div class="pub-links"></div>
+        </div>
+      </article>
+
+      <article class="pub reveal reveal-d1">
+        <div class="pub-image pub-fallback">
+          <span class="pub-venue">X · Interactive4D</span>
+          <div class="thumb-fallback-content"><i class="fa-solid fa-people-group"></i><span>Crowd simulation</span></div>
+        </div>
+        <div class="pub-body">
+          <h3>Modelling and Simulating Crowds in Sports Arenas</h3>
+          <p>Mathematical modelling of crowd movements (École Polytechnique collective project), followed by
+          the development of a 3D crowd simulation software at Interactive4D.</p>
+          <div class="pub-links"></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education">
+    <div class="section-tag reveal">Education</div>
+    <h2 class="section-title reveal reveal-d1">Trained in <span class="gradient-text">applied mathematics</span>.</h2>
+    <p class="section-lead reveal reveal-d2">
+      From the French preparatory classes to École Polytechnique and a research Master's in AI.
+    </p>
+
+    <div class="timeline">
+      <div class="timeline-item reveal reveal-d1">
+        <div class="when">2025 — 2026</div>
+        <div class="where">Master 2 IASD · PSL University, Paris</div>
+        <p class="desc">
+          Artificial Intelligence, Systems and Data — mathematical foundations of data science.
+          Coursework: foundations of machine learning, reinforcement learning, high-dimensional statistics,
+          Bayesian statistics, optimization, optimal transport.
+        </p>
+      </div>
+
+      <div class="timeline-item reveal reveal-d1">
+        <div class="when">2022 — 2025</div>
+        <div class="where">Ingénieur Polytechnicien Program · École Polytechnique, Palaiseau</div>
+        <p class="desc">
+          Specialization in applied mathematics. Coursework: machine learning, machine learning for scientific
+          computing and numerical analysis, operations research, optimization, stochastic models for biology,
+          mathematical modelling in quantum computers.
+        </p>
+      </div>
+
+      <div class="timeline-item reveal reveal-d1">
+        <div class="when">2020 — 2022</div>
+        <div class="where">Preparatory Classes MPSI-MP* · Lycée Sainte-Geneviève, Versailles</div>
+        <p class="desc">Intensive mathematics and computer science for the Grandes Écoles entrance exams.</p>
+      </div>
+    </div>
+
+    <div class="pillars" style="margin-top: 3.5rem;">
+      <div class="pillar reveal reveal-d1">
+        <div class="pillar-icon"><i class="fa-solid fa-language"></i></div>
+        <h3>Languages</h3>
+        <p>French (native), English (C1), Spanish (B2), Japanese (beginner).</p>
+      </div>
+      <div class="pillar reveal reveal-d2">
+        <div class="pillar-icon"><i class="fa-solid fa-code"></i></div>
+        <h3>Tools</h3>
+        <p>Python, C#, C++, LaTeX.</p>
+      </div>
+      <div class="pillar reveal reveal-d3">
+        <div class="pillar-icon"><i class="fa-solid fa-person-running"></i></div>
+        <h3>Beyond research</h3>
+        <p>Football (15 years at national level, sports academy), judo, running, cross-country skiing.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="contact">
+    <div class="section-tag reveal" style="justify-content:center;">Get in touch</div>
+    <h2 class="section-title reveal reveal-d1" style="text-align:center; margin-left:auto; margin-right:auto;">
+      Open to <span class="gradient-text">research collaborations &amp; PhD opportunities</span>.
+    </h2>
+    <p class="section-lead reveal reveal-d2" style="text-align:center; margin-left:auto; margin-right:auto;">
+      Interested in neural operators, scientific machine learning, or world models? I'd be glad to hear from you.
+    </p>
+    <div class="socials reveal reveal-d3">
+      <a class="social" href="mailto:tanguy.azema@polytechnique.edu" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
+      <a class="social" href="https://github.com/Tanguy10" target="_blank" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+      <!-- Uncomment and fill in when ready:
+      <a class="social" href="https://www.linkedin.com/in/YOUR-ID/" target="_blank" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+      <a class="social" href="https://scholar.google.com/citations?user=YOUR-ID" target="_blank" aria-label="Google Scholar"><i class="fa-solid fa-graduation-cap"></i></a>
+      -->
+      <a class="social" href="docs/assets/resume.pdf" target="_blank" aria-label="Resume"><i class="fa-solid fa-file-arrow-down"></i></a>
+    </div>
+    <div class="footer-tag reveal reveal-d4">
+      © <span id="year"></span> Tanguy Azéma · design adapted from
+      <a href="https://randallbalestriero.github.io/" target="_blank">Randall Balestriero</a>
+    </div>
+  </section>
+
+  <script>
+    /* --------------------------------------------
+       Neural-network style canvas in the hero.
+       Nodes drift; nearby nodes connect; cursor
+       attracts subtly to give it a "world model"
+       interactive feel.
+       -------------------------------------------- */
+    (function () {
+      const canvas = document.getElementById('heroCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w, h, dpr;
+      let nodes = [];
+      const mouse = { x: -9999, y: -9999, active: false };
+      const NODE_COUNT_FACTOR = 0.000085; // density per pixel
+      const MAX_LINK_DIST = 150;
+      // Solarized blue / cyan / violet — readable as "ink" on cream paper.
+      const COLORS = [
+        { r: 38, g: 139, b: 210 },  // blue
+        { r: 42, g: 161, b: 152 },  // cyan
+        { r: 108, g: 113, b: 196 }  // violet
+      ];
+
+      function resize() {
+        const parent = canvas.parentElement;
+        const rect = parent.getBoundingClientRect();
+        // Fall back to viewport size if parent is still 0 (very early frame).
+        const newW = Math.max(rect.width || window.innerWidth, 320);
+        const newH = Math.max(rect.height || window.innerHeight, 320);
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = newW;
+        h = newH;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const count = Math.max(50, Math.min(140, Math.floor(w * h * NODE_COUNT_FACTOR)));
+        if (nodes.length !== count) {
+          nodes = [];
+          for (let i = 0; i < count; i++) {
+            nodes.push({
+              x: Math.random() * w,
+              y: Math.random() * h,
+              vx: (Math.random() - 0.5) * 0.25,
+              vy: (Math.random() - 0.5) * 0.25,
+              r: Math.random() * 1.6 + 0.6,
+              c: COLORS[Math.floor(Math.random() * COLORS.length)],
+              phase: Math.random() * Math.PI * 2
+            });
+          }
+        }
+      }
+
+      function frame(t) {
+        ctx.clearRect(0, 0, w, h);
+        // links first
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dx = a.x - b.x, dy = a.y - b.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < MAX_LINK_DIST * MAX_LINK_DIST) {
+              const d = Math.sqrt(d2);
+              const alpha = (1 - d / MAX_LINK_DIST) * 0.35;
+              const c = a.c;
+              ctx.strokeStyle = `rgba(${c.r}, ${c.g}, ${c.b}, ${alpha})`;
+              ctx.lineWidth = 0.6;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+        }
+        // nodes
+        for (const n of nodes) {
+          // drift
+          n.x += n.vx;
+          n.y += n.vy;
+          // gentle mouse attraction
+          if (mouse.active) {
+            const dx = mouse.x - n.x, dy = mouse.y - n.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < 200 * 200) {
+              const f = 0.0008 * (1 - d2 / (200 * 200));
+              n.vx += dx * f;
+              n.vy += dy * f;
+            }
+          }
+          // damping
+          n.vx *= 0.995;
+          n.vy *= 0.995;
+          // wrap edges
+          if (n.x < -20) n.x = w + 20;
+          if (n.x > w + 20) n.x = -20;
+          if (n.y < -20) n.y = h + 20;
+          if (n.y > h + 20) n.y = -20;
+          // pulse
+          const pulse = 0.6 + Math.sin(t * 0.001 + n.phase) * 0.4;
+          const c = n.c;
+          ctx.fillStyle = `rgba(${c.r}, ${c.g}, ${c.b}, ${0.7 * pulse})`;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r * (1 + pulse * 0.3), 0, Math.PI * 2);
+          ctx.fill();
+          // halo
+          ctx.fillStyle = `rgba(${c.r}, ${c.g}, ${c.b}, ${0.06 * pulse})`;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r * 8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(frame);
+      }
+
+      window.addEventListener('resize', resize);
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => resize());
+        ro.observe(canvas.parentElement);
+      }
+      canvas.parentElement.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        mouse.x = e.clientX - rect.left;
+        mouse.y = e.clientY - rect.top;
+        mouse.active = true;
+      });
+      canvas.parentElement.addEventListener('mouseleave', () => { mouse.active = false; });
+
+      // Defer initial sizing until layout has settled.
+      requestAnimationFrame(() => {
+        resize();
+        requestAnimationFrame(frame);
+      });
+    })();
+
+    /* --------------------------------------------
+       Scroll-driven UI bits
+       -------------------------------------------- */
+    const nav = document.getElementById('nav');
+    const progressBar = document.getElementById('progressBar');
+    function onScroll() {
+      if (window.scrollY > 30) nav.classList.add('scrolled');
+      else nav.classList.remove('scrolled');
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = Math.max(0, Math.min(100, (window.scrollY / docHeight) * 100));
+      progressBar.style.width = pct + '%';
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    /* --------------------------------------------
+       Reveal-on-scroll via IntersectionObserver
+       -------------------------------------------- */
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    /* --------------------------------------------
+       Cursor-tracked highlight on pillar cards
+       -------------------------------------------- */
+    document.querySelectorAll('.pillar').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        card.style.setProperty('--my', `${e.clientY - r.top}px`);
+      });
+    });
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    /* --------------------------------------------
+       Scroll-spy: highlight nav link of current section
+       -------------------------------------------- */
+    (function () {
+      const navLinks = Array.from(document.querySelectorAll('.nav-links a'));
+      const sectionIds = ['research', 'experience', 'projects', 'education', 'contact'];
+      const sections = sectionIds
+        .map(id => document.getElementById(id))
+        .filter(Boolean);
+
+      function setActive(id) {
+        navLinks.forEach(a => {
+          const href = a.getAttribute('href') || '';
+          a.classList.toggle('active', href === '#' + id);
+        });
+      }
+
+      const spy = new IntersectionObserver((entries) => {
+        // Pick the section closest to the top viewport edge that is currently visible.
+        const visible = entries
+          .filter(e => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) {
+          setActive(visible[0].target.id);
+        }
+      }, {
+        rootMargin: '-35% 0px -55% 0px',
+        threshold: [0, 0.1, 0.5, 1]
+      });
+      sections.forEach(s => spy.observe(s));
+
+      // Clear highlight when scrolled back to top.
+      window.addEventListener('scroll', () => {
+        if (window.scrollY < 200) {
+          navLinks.forEach(a => a.classList.remove('active'));
+        }
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>
+
