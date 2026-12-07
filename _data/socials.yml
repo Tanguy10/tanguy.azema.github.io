@@ -1,0 +1,7 @@
+# this file contains the social media links and usernames of the author
+# the socials will be displayed in the order they are defined here
+# for more information, please refer to the documentation of jekyll-socials plugin: https://github.com/george-gca/jekyll-socials
+email: tanguy.azema@polytechnique.edu # your email address
+cv_pdf: /assets/pdf/CV_English.pdf # path to your CV PDF file
+github_username: Tanguy10 # your GitHub user name
+linkedin_username: tanguy-azéma-7861452a1 # your LinkedIn user name
