@@ -1,0 +1,162 @@
+---
+layout: default
+---
+{% if page.banner %}
+  <style>
+    html, body { overflow-x: clip; }
+    .banner {
+      position: relative;
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      margin-top: -3.1rem;
+      margin-bottom: 2rem;
+      height: clamp(240px, 42vh, 420px);
+      background-image: url("{{ page.banner.image | prepend: '/assets/img/' | relative_url }}");
+      background-size: cover;
+      background-position: {{ page.banner.position | default: 'center' }};
+      display: flex;
+      align-items: flex-end;
+    }
+    .banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.5) 100%);
+    }
+    .banner .post-header {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: {{ site.max_width }};
+      margin: 0 auto;
+      padding: 0 15px 1.5rem;
+      border: none;
+    }
+    .banner .post-title,
+    .banner .post-title span,
+    .banner .desc {
+      color: #fff !important;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+      margin-bottom: 0.25rem;
+    }
+  </style>
+{% endif %}
+
+<div class="post">
+  {% if page.banner %}<div class="banner">{% endif %}
+  <header class="post-header">
+    <h1 class="post-title">
+      {% if site.title == 'blank' %}
+        <span class="font-weight-bold">{{ site.first_name }}</span> {{ site.middle_name }}
+        {{ site.last_name }}
+      {% else %}
+        {{ site.title }}
+      {% endif %}
+    </h1>
+    <p class="desc">{{ page.subtitle }}</p>
+  </header>
+  {% if page.banner %}</div>{% endif %}
+
+  <article>
+    {% if page.profile %}
+      <div class="profile float-{% if page.profile.align == 'left' %}left{% else %}right{% endif %}">
+        {% if page.profile.image %}
+          {% assign profile_image_path = page.profile.image | prepend: 'assets/img/' %}
+          {% if page.profile.image_circular %}
+            {% assign profile_image_class = 'img-fluid z-depth-1 rounded-circle' %}
+          {% else %}
+            {% assign profile_image_class = 'img-fluid z-depth-1
+      rounded' %}
+          {% endif %}
+          {% capture sizes %}(min-width: {{ site.max_width }}) {{ site.max_width | minus: 30 | times: 0.3}}px, (min-width: 576px)
+      30vw, 95vw"{% endcapture %}
+          {%
+            include figure.liquid loading="eager" path=profile_image_path class=profile_image_class sizes=sizes alt=page.profile.image
+            cache_bust=true
+          %}
+        {% endif %}
+        {% if page.profile.more_info %}
+          <div class="more-info">{{ page.profile.more_info }}</div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="clearfix">{{ content }}</div>
+
+    <!-- News -->
+    {% if page.announcements and page.announcements.enabled %}
+      <h2>
+        <a href="{{ '/news/' | relative_url }}" style="color: inherit">news</a>
+      </h2>
+      {% include news.liquid limit=true %}
+    {% endif %}
+
+    <!-- Latest posts -->
+    {% if page.latest_posts and page.latest_posts.enabled %}
+      <h2>
+        <a href="{{ '/blog/' | relative_url }}" style="color: inherit">latest posts</a>
+      </h2>
+      {% include latest_posts.liquid %}
+    {% endif %}
+
+    <!-- Selected papers -->
+    {% if page.selected_papers %}
+      <h2>
+        <a href="{{ '/publications/' | relative_url }}" style="color: inherit">publications</a>
+      </h2>
+      {% include selected_papers.liquid %}
+    {% endif %}
+
+    <!-- Short chronological CV (data in _data/timeline.yml) -->
+    {% if site.data.timeline %}
+      <style>
+        .timeline h3 { font-size: 1.15rem; font-weight: 600; margin: 1.5rem 0 0.75rem; }
+        .timeline .row-item { display: flex; gap: 1.25rem; margin-bottom: 0.9rem; }
+        .timeline .when { flex: 0 0 9.5rem; color: var(--global-text-color-light); }
+        .timeline .what { flex: 1; }
+        .timeline .title { font-weight: 600; }
+        .timeline .where { color: var(--global-text-color-light); }
+        @media (max-width: 576px) {
+          .timeline .row-item { flex-direction: column; gap: 0; }
+          .timeline .when { flex-basis: auto; font-size: 0.9rem; }
+        }
+      </style>
+      <h2>
+        <a href="{{ '/cv/' | relative_url }}" style="color: inherit">CV</a>
+      </h2>
+      <div class="timeline">
+        {% for section in site.data.timeline %}
+          <h3>{{ section[0] | capitalize }}</h3>
+          {% for item in section[1] %}
+            <div class="row-item">
+              <div class="when">{{ item.when }}</div>
+              <div class="what">
+                <div class="title">{{ item.title }}</div>
+                <div class="where">
+                  {% if item.url %}<a href="{{ item.url }}">{{ item.where }}</a>{% else %}{{ item.where }}{% endif %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- Social -->
+    {% if page.social %}
+      <div class="social">
+        <div class="contact-icons">{% social_links %}</div>
+
+        <div class="contact-note">{{ site.contact_note }}</div>
+      </div>
+    {% endif %}
+
+    {% if site.newsletter and site.newsletter.enabled and site.footer_fixed %}
+      {% if site.plugins contains 'al_newsletter' %}
+        {% include plugins/al_newsletter_form_center_margin.liquid %}
+      {% else %}
+        {% include newsletter.liquid center=true %}
+      {% endif %}
+    {% endif %}
+  </article>
+</div>

@@ -1,0 +1,25 @@
+# Short chronological CV shown on the home page.
+# Each entry: when, title, where (and optionally url, to link the institution).
+
+education:
+  - when: 2026 – now
+    title: PhD, World Models for Dynamical Systems
+    where: ISIR, Sorbonne Université, supervised by Patrick Gallinari
+  - when: 2025 – 2026
+    title: M2 IASD (Artificial Intelligence, Systems and Data)
+    where: PSL University
+  - when: 2022 – 2025
+    title: Ingénieur Polytechnicien Program, Applied Mathematics
+    where: École Polytechnique (X2022)
+    url: https://www.polytechnique.edu
+  - when: 2020 – 2022
+    title: Preparatory Classes (MPSI – MP*)
+    where: Lycée Sainte-Geneviève, Versailles
+
+experience:
+  - when: Apr – Sep 2026
+    title: Research Intern, Neural Operators for PDEs
+    where: CEREA Lab, École des Ponts (ENPC), supervised by Sibo Cheng
+  - when: Apr – Jul 2025
+    title: Research Intern, Sports Analytics (Goal Threat in Football)
+    where: Waseda University, Tokyo, supervised by Hiroshi Toyoizumi
